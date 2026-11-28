@@ -1554,9 +1554,9 @@ Blockly.Blocks['argument_editor_color'] = {
           "text": "#ff0000"
         }
       ],
-      "colour": Blockly.Colours.textField,
-      "colourSecondary": Blockly.Colours.textField,
-      "colourTertiary": Blockly.Colours.textField,
+      "colour": "#ff0000",
+      "colourSecondary": "#ff0000",
+      "colourTertiary": "#ff0000",
       "extensions": ["output_number", "output_string"]
     });
   },
