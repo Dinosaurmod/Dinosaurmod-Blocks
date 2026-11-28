@@ -1105,7 +1105,11 @@ Blockly.ScratchBlocks.ProcedureUtils.argumentReporterDomToMutation = function(do
 };
 
 Blockly.ScratchBlocks.ProcedureUtils.argumentReporterUpdateDisplay = function(dom) {
-  this.setColour(...this.color);
+  if (this.getReporterIsColor && !!this.getReporterIsColor()) {
+    this.setColourFromRawValues_(this.color[0], this.color[1], this.color[2] == "#FF0000" ? "#FFFFFF" : "#FF0000");
+  } else {
+    this.setColour(...this.color);
+  }
 };
 
 Blockly.Blocks['procedures_definition'] = {
@@ -1390,6 +1394,18 @@ Blockly.Blocks['argument_reporter_color'] = {
       ],
       "extensions": ["colours_more", "output_any"]
     });
+    this.setColourFromRawValues_(
+      this.getColour(),
+      this.getColourSecondary(),
+      "#ff0000"
+    );
+    this.reporterIsColor_ = true;
+  },
+  getReporterIsColor: function() {
+    return this.reporterIsColor_
+  },
+  setReporterIsColor: function(t) {
+    this.reporterIsColor_ = t
   },
   updateDisplay_: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterUpdateDisplay,
   mutationToDom: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterMutationToDom,
@@ -1409,6 +1425,7 @@ Blockly.Blocks['argument_reporter_string_number'] = {
       ],
       "extensions": ["colours_more", "output_any"]
     });
+    this.setOutputShape(Blockly.OUTPUT_SHAPE_SQUARE);
   },
   updateDisplay_: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterUpdateDisplay,
   mutationToDom: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterMutationToDom,
