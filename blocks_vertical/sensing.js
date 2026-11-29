@@ -968,6 +968,40 @@ Blockly.Blocks['sensing_dayssince'] = {
     });
   }
 };
+Blockly.Blocks['sensing_since'] = {
+  /**
+   * dinosaurmod: a block that could be added to dinosaurmod.
+   * this is NOT compatible with PenguinMod.
+   * @this Blockly.Block
+   */
+  init: function() {
+    this.jsonInit({
+      "message0": "%1 since %2",
+      "args0": [
+        {
+          "type": "field_dropdown",
+          "name": "CURRENTMENU",
+          "options": [
+            ["years", 'YEAR'],
+            ["months", 'MONTH'],
+            ["week", 'WEEK'],
+            ["days", 'DAY'],
+            ["hours", 'HOUR'],
+            ["minutes", 'MINUTE'],
+            ["seconds", 'SECOND']
+          ]
+        },
+        {
+          "type":"input_value",
+          "name":"year"
+        }
+      ],
+      "category": Blockly.Categories.sensing,
+      "checkboxInFlyout": true,
+      "extensions": ["colours_sensing", "output_number"]
+    });
+  }
+};
 
 Blockly.Blocks['sensing_username'] = {
   /**

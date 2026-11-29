@@ -947,6 +947,21 @@ Blockly.ScratchBlocks.ProcedureUtils.addEmptyExternal = function() {
 };
 
 /**
+ * Externally-visible function to add a empty argument to the procedure
+ * declaration.
+ * @public
+ */
+Blockly.ScratchBlocks.ProcedureUtils.addMatrixExternal = function() {
+  Blockly.WidgetDiv.hide(true);
+  this.procCode_ = this.procCode_ + ' %x';
+  this.displayNames_.push('matrix');
+  this.argumentIds_.push(Blockly.utils.genUid());
+  this.argumentDefaults_.push('');
+  this.updateDisplay_();
+  this.focusLastEditor_();
+};
+
+/**
  * Externally-visible function to get the warp on procedure declaration.
  * @return {boolean} The value of the warp_ property.
  * @public
