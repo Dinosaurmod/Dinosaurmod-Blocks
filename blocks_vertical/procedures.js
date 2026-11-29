@@ -316,7 +316,7 @@ Blockly.ScratchBlocks.ProcedureUtils.createIcon_ = function() {
 Blockly.ScratchBlocks.ProcedureUtils.createAllInputs_ = function(connectionMap) {
   this.createIcon_()
   // Split the proc into components, by %n, %b, and %s (ignoring escaped).
-  var procComponents = this.procCode_.split(/(?=[^\\]%[nsbcm])/);
+  var procComponents = this.procCode_.split(/(?=[^\\]%[nsbcme])/);
   procComponents = procComponents.map(function(c) {
     return c.trim(); // Strip whitespace.
   });
@@ -327,7 +327,7 @@ Blockly.ScratchBlocks.ProcedureUtils.createAllInputs_ = function(connectionMap) 
     var argumentType = component.substring(1, 2);
     var id = this.argumentIds_[argumentCount];
     // user error shouldnt literally nuke the app, ignore invalid markers instead of erroring on them
-    if (component.substring(0, 1) == '%' && (['n', 's', 'b', 'c', 'm'].includes(argumentType)) && id) {
+    if (component.substring(0, 1) == '%' && (['n', 's', 'b', 'c', 'm', 'e'].includes(argumentType)) && id) {
       /*
       if (!(argumentType == 'n' || argumentType == 'b' || argumentType == 's')) {
         throw new Error(
@@ -469,31 +469,33 @@ Blockly.ScratchBlocks.ProcedureUtils.buildShadowDom_ = function(type) {
  * @this Blockly.Block
  */
 Blockly.ScratchBlocks.ProcedureUtils.attachShadow_ = function(input, argumentType) {
-  var validArgs = ['n', 's', 'm'];
+  var validArgs = ['n', 's', 'm', 'e'];
   if (!Blockly.Procedures.ADDON_SP_CHECKBOXES_DISABLED) validArgs.push('b');
   if (validArgs.includes(argumentType)) {
     var blockType = {'n': 'math_number', 's': 'text', 'b': 'checkbox', 'm': 'colour_picker'}[argumentType];
     Blockly.Events.disable();
     try {
-      var newBlock = this.workspace.newBlock(blockType);
-      switch (argumentType) {
-        case 'n':
-          newBlock.setFieldValue('1', 'NUM');
-          break;
-        case 's':
-          newBlock.setFieldValue('', 'TEXT');
-          break;
-        case 'b':
-          newBlock.setFieldValue('false', 'CHECKBOX');
-          break;
-        case 'm':
-          newBlock.setFieldValue('#ff0000', 'COLOR');
-          break;
-      }
-      newBlock.setShadow(true);
-      if (!this.isInsertionMarker()) {
-        newBlock.initSvg();
-        newBlock.render(false);
+      if (argumentType !== 'e') {
+        var newBlock = this.workspace.newBlock(blockType);
+        switch (argumentType) {
+          case 'n':
+            newBlock.setFieldValue('1', 'NUM');
+            break;
+          case 's':
+            newBlock.setFieldValue('', 'TEXT');
+            break;
+          case 'b':
+            newBlock.setFieldValue('false', 'CHECKBOX');
+            break;
+          case 'm':
+            newBlock.setFieldValue('#ff0000', 'COLOR');
+            break;
+        }
+        newBlock.setShadow(true);
+        if (!this.isInsertionMarker()) {
+          newBlock.initSvg();
+          newBlock.render(false);
+        }
       }
     } finally {
       Blockly.Events.enable();
@@ -532,6 +534,9 @@ Blockly.ScratchBlocks.ProcedureUtils.createArgumentReporter_ = function(
           break;
         case 'm':
           var blockType = 'argument_reporter_color';
+          break;
+        case 'e':
+          var blockType = 'argument_reporter_empty';
           break;
   }
   Blockly.Events.disable();
@@ -722,6 +727,9 @@ Blockly.ScratchBlocks.ProcedureUtils.checkOldTypeMatches_ = function(oldBlock,
   if (type == 'm' && oldBlock.type == 'argument_reporter_color') {
     return true;
   }
+  if (type == 'e' && oldBlock.type == 'argument_reporter_empty') {
+    return true;
+  }
   return false;
 };
 
@@ -753,6 +761,9 @@ Blockly.ScratchBlocks.ProcedureUtils.createArgumentEditor_ = function(
         break;
       case 'm':
         var newBlock = this.workspace.newBlock('argument_editor_color');
+        break;
+      case 'e':
+        var newBlock = this.workspace.newBlock('argument_editor_empty');
         break;
       case 'c':
         var newBlock = this.workspace.newBlock('argument_editor_command')
@@ -805,6 +816,9 @@ Blockly.ScratchBlocks.ProcedureUtils.updateDeclarationProcCode_ = function() {
           break;
         case 'argument_editor_color':
           this.procCode_ += '%m';
+          break;
+        case 'argument_editor_empty':
+          this.procCode_ += '%e';
           break;
         case 'argument_editor_command':
           this.procCode_ += "%c";
@@ -909,6 +923,21 @@ Blockly.ScratchBlocks.ProcedureUtils.addColorExternal = function() {
   Blockly.WidgetDiv.hide(true);
   this.procCode_ = this.procCode_ + ' %m';
   this.displayNames_.push('color');
+  this.argumentIds_.push(Blockly.utils.genUid());
+  this.argumentDefaults_.push('');
+  this.updateDisplay_();
+  this.focusLastEditor_();
+};
+
+/**
+ * Externally-visible function to add a empty argument to the procedure
+ * declaration.
+ * @public
+ */
+Blockly.ScratchBlocks.ProcedureUtils.addEmptyExternal = function() {
+  Blockly.WidgetDiv.hide(true);
+  this.procCode_ = this.procCode_ + ' %e';
+  this.displayNames_.push('[empty]');
   this.argumentIds_.push(Blockly.utils.genUid());
   this.argumentDefaults_.push('');
   this.updateDisplay_();
@@ -1056,6 +1085,7 @@ Blockly.ScratchBlocks.ProcedureUtils.updateArgumentReporterNames_ = function(pre
         block.type === 'argument_reporter_string_number' ||
         block.type === 'argument_reporter_number' ||
         block.type === 'argument_reporter_color' ||
+        block.type === 'argument_reporter_empty' ||
         block.type === 'argument_reporter_boolean' ||
         block.type === 'argument_reporter_command') &&
         !block.isShadow()) { // Exclude arg reporters in the prototype block, which are shadows.
@@ -1331,6 +1361,7 @@ Blockly.Blocks['procedures_declaration'] = {
   removeColor: Blockly.ScratchBlocks.ProcedureUtils.removeColor,
   addLabelExternal: Blockly.ScratchBlocks.ProcedureUtils.addLabelExternal,
   addColorExternal: Blockly.ScratchBlocks.ProcedureUtils.addColorExternal,
+  addEmptyExternal: Blockly.ScratchBlocks.ProcedureUtils.addEmptyExternal,
   addBooleanExternal: Blockly.ScratchBlocks.ProcedureUtils.addBooleanExternal,
   addCommandExternal: Blockly.ScratchBlocks.ProcedureUtils.addCommandExternal,
   addStringNumberExternal: Blockly.ScratchBlocks.ProcedureUtils.addStringNumberExternal,
@@ -1426,6 +1457,25 @@ Blockly.Blocks['argument_reporter_string_number'] = {
       "extensions": ["colours_more", "output_any"]
     });
     this.setOutputShape(Blockly.OUTPUT_SHAPE_SQUARE);
+  },
+  updateDisplay_: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterUpdateDisplay,
+  mutationToDom: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterMutationToDom,
+  domToMutation: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterDomToMutation
+};
+
+Blockly.Blocks['argument_reporter_empty'] = {
+  init: function() {
+    this.jsonInit({ 
+      "message0": " %1",
+      "args0": [
+        {
+          "type": "field_label_serializable",
+          "name": "VALUE",
+          "text": ""
+        }
+      ],
+      "extensions": ["colours_more", "output_any"]
+    });
   },
   updateDisplay_: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterUpdateDisplay,
   mutationToDom: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterMutationToDom,
@@ -1580,6 +1630,26 @@ Blockly.Blocks['argument_editor_color'] = {
   // Exist on declaration and arguments editors, with different implementations.
   removeFieldCallback: Blockly.ScratchBlocks.ProcedureUtils.removeArgumentCallback_
 };
+
+Blockly.Blocks['argument_editor_empty'] = {
+  init: function() {
+    this.jsonInit({ "message0": " %1",
+      "args0": [
+        {
+          "type": "field_input_removable",
+          "name": "TEXT"
+        }
+      ],
+      "colour": Blockly.Colours.textField,
+      "colourSecondary": Blockly.Colours.textField,
+      "colourTertiary": Blockly.Colours.textField,
+      "extensions": ["output_number", "output_string"]
+    });
+  },
+  // Exist on declaration and arguments editors, with different implementations.
+  removeFieldCallback: Blockly.ScratchBlocks.ProcedureUtils.removeArgumentCallback_
+};
+
 
 Blockly.Blocks['argument_editor_command'] = {
   init: function () {

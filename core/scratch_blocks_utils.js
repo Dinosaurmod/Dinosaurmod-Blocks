@@ -82,7 +82,8 @@ Blockly.scratchBlocksUtils.shadowArgumentReporters = [
   'argument_reporter_boolean',
   'argument_reporter_string_number',
   'argument_reporter_number',
-  'argument_reporter_color'
+  'argument_reporter_color',
+  'argument_reporter_empty'
 ];
 
 /**
