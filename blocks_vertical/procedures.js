@@ -472,7 +472,7 @@ Blockly.ScratchBlocks.ProcedureUtils.attachShadow_ = function(input, argumentTyp
   var validArgs = ['n', 's', 'm', 'e'];
   if (!Blockly.Procedures.ADDON_SP_CHECKBOXES_DISABLED) validArgs.push('b');
   if (validArgs.includes(argumentType)) {
-    var blockType = {'n': 'math_number', 's': 'text', 'b': 'checkbox', 'm': 'colour_picker'}[argumentType];
+    var blockType = {'n': 'math_number', 's': 'text', 'b': 'checkbox', 'm': 'colour_picker', 'e': ''}[argumentType];
     Blockly.Events.disable();
     try {
       if (argumentType !== 'e') {
@@ -500,10 +500,12 @@ Blockly.ScratchBlocks.ProcedureUtils.attachShadow_ = function(input, argumentTyp
     } finally {
       Blockly.Events.enable();
     }
-    if (Blockly.Events.isEnabled()) {
-      Blockly.Events.fire(new Blockly.Events.BlockCreate(newBlock));
+    if (argumentType !== 'e') {
+      if (Blockly.Events.isEnabled()) {
+        Blockly.Events.fire(new Blockly.Events.BlockCreate(newBlock));
+      }
+      newBlock.outputConnection.connect(input.connection);
     }
-    newBlock.outputConnection.connect(input.connection);
   }
 };
 
@@ -1521,25 +1523,6 @@ Blockly.Blocks['argument_reporter_color_picker'] = {
   domToMutation: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterDomToMutation
 };
 */
-Blockly.Blocks['argument_reporter_empty'] = {
-  init: function() {
-    this.jsonInit({ 
-      "message0": " %1",
-      "args0": [
-        {
-          "type": "field_label_serializable",
-          "name": "VALUE",
-          "text": ""
-        }
-      ],
-      "output": "colour",
-      "extensions": ["colours_more"]
-    });
-  },
-  updateDisplay_: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterUpdateDisplay,
-  mutationToDom: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterMutationToDom,
-  domToMutation: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterDomToMutation
-};
 
 Blockly.Blocks['argument_editor_boolean'] = {
   init: function() {
