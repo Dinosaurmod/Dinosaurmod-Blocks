@@ -984,11 +984,12 @@ Blockly.Blocks['sensing_since'] = {
           "options": [
             ["years", 'YEAR'],
             ["months", 'MONTH'],
-            ["week", 'WEEK'],
+            ["weeks", 'WEEK'],
             ["days", 'DAY'],
             ["hours", 'HOUR'],
             ["minutes", 'MINUTE'],
-            ["seconds", 'SECOND']
+            ["seconds", 'SECOND'],
+            ["milliseconds", 'MILLISECOND']
           ]
         },
         {
@@ -997,7 +998,6 @@ Blockly.Blocks['sensing_since'] = {
         }
       ],
       "category": Blockly.Categories.sensing,
-      "checkboxInFlyout": true,
       "extensions": ["colours_sensing", "output_number"]
     });
   }
