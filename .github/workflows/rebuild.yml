@@ -53,8 +53,8 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: './'
-      - name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@v4
+      #- name: Deploy to GitHub Pages
+      #  uses: actions/deploy-pages@v4
           
       - name: Checkout to develop-builds
         uses: actions/checkout@v3
